@@ -120,7 +120,7 @@
       \put(1298,2029){\makebox(0,0)[r]{\strut{}$25log_2(x)$}}%
     }%
     \gplbacktext
-    \put(0,0){\includegraphics[width={194.00bp},height={129.00bp}]{figuras/gnuplot}}%
+    \put(0,0){\includegraphics[width={194.00bp},height={129.00bp}]{../assets/figuras/gnuplot}}%
     \gplfronttext
   \end{picture}%
 \endgroup

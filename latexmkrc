@@ -1,3 +1,13 @@
+# Configuration for latexmk - build LaTeX documents
+# Updated for reorganized directory structure:
+# - src/ contains .tex source files
+# - lib/ contains custom .sty, .bbx, .cbx, .dbx, .bst files
+# - assets/references/ contains .bib files
+# - assets/figuras/ contains figure files
+# - assets/logos/ contains logo files
+
+# Use src/tese as default file to build
+# When invoked with "cd src && latexmk ... tese", this specifies the file name
 @default_files = ('tese');
 
 # TeXLive até 2024 produz PDFs identificados como versão 1.5. Ao incorporar
@@ -7,45 +17,24 @@
 # TODO: quando a versão mais antiga a que dermos suporte for TeXLive 2025,
 #       isto pode ser eliminado, pois essa versão já gera pdfs versão 1.7.
 
-# Compilação "normal"
-#set_tex_cmds('-synctex=1 -halt-on-error %O %S');
-
-
-# Compilação forçando manualmente a versão do pdf para 1.7
-#set_tex_cmds('-synctex=1 -halt-on-error %O %P');
-#$pre_tex_code =   '\ifdefined\pdfminorversion\pdfminorversion=7\fi'
-#                . '\ifdefined\pdfvariable\pdfvariable minorversion 7\fi'
-#                . '\ifdefined\XeTeXrevision\special{pdf:minorversion 7}\fi';
-
-
 # Compilação forçando a versão do pdf para 1.7 com a package bxpdfver
 set_tex_cmds('-synctex=1 -halt-on-error -jobname=%A %O %P');
 $pre_tex_code = '\RequirePackage[1.7]{bxpdfver}';
 
+# Include custom packages from lib/ (relative paths from src/)
+ensure_path('TEXINPUTS', '../lib//');
+ensure_path('BSTINPUTS', '../lib//');
+ensure_path('BIBINPUTS', '../assets/references//');
 
-# Nao eh necessario neste modelo, mas pode ser util.
-# Veja a secao 5 de "textoc kpathsea" e
-# https://www.overleaf.com/learn/latex/Articles/An_introduction_to_Kpathsea_and_how_TeX_engines_search_for_files
-#ensure_path('TEXINPUTS', 'conteudo//');
-#ensure_path('TEXINPUTS', 'extras//');
-#ensure_path('TEXINPUTS', '.');
-#ensure_path('BSTINPUTS', 'extras//');
-#ensure_path('BSTINPUTS', '.');
+# Use makeindex with custom style from lib/
+$makeindex = 'makeindex -s ../lib/mkidxhead.ist -l -c %O -o %D %S';
 
-# Rodando latexmk a partir do editor atom, texindy falha;
-# "2>&1 | tee" é um truque para contornar esse problema
-# "-C utf8" ou "-M lang/latin/utf8.xdy" são truques para contornar este
-# bug, que existe em outras distribuições tambem:
-# https://bugs.launchpad.net/ubuntu/+source/xindy/+bug/1735439
-# Se "-C utf8" não funcionar, tente "-M lang/latin/utf8.xdy"
-#$makeindex = 'texindy -C utf8 -M hyperxindy.xdy %O -o %D %S 2>&1 | tee';
-#$makeindex = 'texindy -M lang/latin/utf8.xdy -M hyperxindy.xdy %O -o %D %S 2>&1 | tee';
-$makeindex = 'makeindex -s mkidxhead.ist -l -c %O -o %D %S';
-
+# PDF output configuration
 $pdf_mode = 1;
 $postscript_mode = $dvi_mode = 0;
 
-$silent = 1; # This adds "-interaction batchmode"
+# Silent mode - cleaner output
+$silent = 1;
 $silence_logfile_warnings = 1;
 $rc_report = 0;
 
@@ -59,6 +48,7 @@ $ENV{max_print_line} = $log_wrap = 100000;
 $ENV{error_line} = 254;
 $ENV{half_error_line} = 238;
 
+# END block: Print summary of build messages
 END {
   local $?; # do not override previous exit status
   if (-e "$root_filename.blg" and open my $bibfile, '<', "$root_filename.blg") {
@@ -121,11 +111,11 @@ END {
       print("LaTeX messages:\n\n");
 
       my $cmd = "";
-      my $givenpath = File::Spec->catfile('extras', 'texlogsieve');
-      if (-s 'texlogsieve') {
-          $cmd = 'texlua texlogsieve';
-      } elsif (-s $givenpath) {
-          $cmd = 'texlua' . ' ' . $givenpath;
+      my $toolpath = File::Spec->catfile('..', 'tools', 'texlogsieve');
+      if (-s '../tools/texlogsieve') {
+          $cmd = 'texlua ../tools/texlogsieve';
+      } elsif (-s $toolpath) {
+          $cmd = 'texlua' . ' ' . $toolpath;
       } else {
           my $nothing = `texlogsieve -h 2>&1`;
           if ($? == 0) {
@@ -135,7 +125,7 @@ END {
 
       my $showed_something = 0;
       if ($cmd ne "") {
-          my $conffile = File::Spec->catfile('extras', 'texlogsieverc');
+          my $conffile = File::Spec->catfile('..', 'tools', 'texlogsieverc');
           if (-e $conffile) { $cmd = $cmd . ' -c ' . $conffile; };
           Run_subst($cmd . ' %R.log');
           $showed_something = 1;

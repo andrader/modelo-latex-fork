@@ -9,6 +9,66 @@ is included in the template). The template is expected to be useful
 for unexperienced LaTeX users. Feel free to customize to your needs
 and, if appropriate, send us improvements. :)
 
+## Quick Start
+
+This repository uses [`just`](https://github.com/casey/just) as a command runner. Install it first:
+
+```bash
+# macOS (with Homebrew)
+brew install just
+
+# Linux (Fedora/RHEL)
+sudo dnf install just
+
+# Other systems: see https://github.com/casey/just#installation
+```
+
+Then build your thesis:
+
+```bash
+just build-thesis          # Build thesis PDF
+just watch-thesis          # Auto-rebuild as you edit
+just view-thesis           # View the compiled PDF
+just build-all             # Build all documents
+just clean                 # Remove temporary files
+```
+
+For a complete list of commands, run `just help` or `just --list`.
+
+See [`BUILD.md`](BUILD.md) for detailed documentation.
+
+## Documents
+
+The template includes several document types:
+
+- **thesis**: Main dissertation/thesis (`src/tese.tex`)
+- **article**: Conference/journal article (`src/artigo.tex`)
+- **presentation**: Slides with Beamer (`src/apresentacao.tex`)
+- **poster**: Academic poster (`src/poster.tex`)
+- **colinha**: Quick reference/cheat sheet (`src/colinha.tex`)
+
+## Repository Structure
+
+```
+src/                   # LaTeX source files
+├── tese.tex          # Main thesis
+├── artigo.tex        # Article example
+├── apresentacao.tex  # Presentation slides
+├── poster.tex        # Poster example
+├── colinha.tex       # Cheat sheet
+└── conteudo/         # Thesis content chapters
+
+assets/                # Images, bibliography, and resources
+├── figuras/          # Figures and graphics
+├── logos/            # Institution logos
+└── references/       # Bibliography (BibTeX)
+
+lib/                   # LaTeX packages and styles
+dist/                  # Build output (PDFs, generated files)
+tools/                 # Build utilities
+build/                 # Pre-compiled examples
+```
+
 The [generated PDF file](https://gitlab.com/ccsl-usp/modelo-latex/raw/main/pre-compilados/tese-exemplo.pdf?inline=false)
 includes a FAQ, a short (but reasonably
 compreehensive) LaTeX tutorial, and some examples of LaTeX commands.
@@ -22,9 +82,7 @@ if you have some LaTeX experience, you may benefit from skimming the
 comments, tutorial, and examples, as they include some useful tips.
 
 You need a reasonably recent working LaTeX installation (TeXLive 2020
-works), including biber and biblatex (among other packages). The example
-documents may be compiled with `latexmk` and this repo includes compiled
-versions of them.
+works), including biber and biblatex (among other packages).
 
 ## FAQ
 
